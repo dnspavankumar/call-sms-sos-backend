@@ -4,6 +4,9 @@ import re
 
 
 PHONE_REGEX = re.compile(r"^\+[1-9]\d{7,14}$")
+GOOGLE_DRIVE_FILE_PATTERN = re.compile(
+    r"^https?://drive\.google\.com/file/d/([a-zA-Z0-9_-]+)",
+)
 
 
 def is_valid_phone_number(phone_number: str) -> bool:
@@ -22,3 +25,10 @@ def format_emergency_message(
         f"Location: {location}"
     )
 
+
+def normalize_audio_url(audio_url: str) -> str:
+    match = GOOGLE_DRIVE_FILE_PATTERN.match(audio_url.strip())
+    if match:
+        file_id = match.group(1)
+        return f"https://drive.google.com/uc?export=download&id={file_id}"
+    return audio_url.strip()

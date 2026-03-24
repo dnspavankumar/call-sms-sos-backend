@@ -30,7 +30,13 @@ def send_sos(
             message,
         )
         family_calls: list[TwilioActionResult] = [
-            twilio_service.make_call(number, message)
+            twilio_service.make_call(
+                number,
+                message,
+                str(payload.sound_url) if payload.sound_url else None,
+                payload.voice,
+                payload.language,
+            )
             for number in payload.family_numbers
         ]
     except RuntimeError as exc:
@@ -47,4 +53,3 @@ def send_sos(
         family_calls=family_calls,
         failed=failed,
     )
-

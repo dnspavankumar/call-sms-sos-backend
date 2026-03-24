@@ -9,6 +9,7 @@ from twilio.rest import Client
 
 from app.config import get_settings
 from app.models.schemas import TwilioActionResult
+from app.utils.helpers import normalize_audio_url
 
 
 logger = logging.getLogger(__name__)
@@ -46,9 +47,27 @@ class TwilioService:
                 error=str(exc),
             )
 
-    def make_call(self, to: str, message: str) -> TwilioActionResult:
+    def make_call(
+        self,
+        to: str,
+        message: str,
+        sound_url: str | None = None,
+        voice: str = "alice",
+        language: str | None = None,
+    ) -> TwilioActionResult:
         try:
-            twiml_message = f"<Response><Say>{escape(message)}</Say></Response>"
+            twiml_parts = ["<Response>"]
+            if sound_url:
+                normalized_url = normalize_audio_url(sound_url)
+                twiml_parts.append(f"<Play>{escape(normalized_url)}</Play>")
+            say_attributes: list[str] = [f' voice="{escape(voice)}"']
+            if language:
+                say_attributes.append(f' language="{escape(language)}"')
+            twiml_parts.append(
+                f"<Say{''.join(say_attributes)}>{escape(message)}</Say>",
+            )
+            twiml_parts.append("</Response>")
+            twiml_message = "".join(twiml_parts)
             call = self.client.calls.create(
                 twiml=twiml_message,
                 from_=self.from_number,
@@ -83,4 +102,3 @@ def get_twilio_service() -> TwilioService:
         auth_token=settings.twilio_auth_token,
         from_number=settings.twilio_phone_number,
     )
-

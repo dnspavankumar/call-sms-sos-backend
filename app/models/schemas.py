@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 from app.utils.helpers import is_valid_phone_number
 
@@ -31,6 +31,9 @@ class SMSRequest(BaseModel):
 class CallRequest(BaseModel):
     phone_numbers: list[str] = Field(min_length=1)
     message: str = Field(min_length=1, max_length=1200)
+    sound_url: HttpUrl | None = None
+    voice: str = Field(default="alice", min_length=1, max_length=100)
+    language: str | None = Field(default=None, max_length=20)
 
     @field_validator("phone_numbers")
     @classmethod
@@ -48,6 +51,9 @@ class SOSRequest(BaseModel):
     emergency_type: str = Field(min_length=1, max_length=100)
     doctor_number: str
     family_numbers: list[str] = Field(min_length=1)
+    sound_url: HttpUrl | None = None
+    voice: str = Field(default="alice", min_length=1, max_length=100)
+    language: str | None = Field(default=None, max_length=20)
 
     @field_validator("doctor_number")
     @classmethod
@@ -86,4 +92,3 @@ class SOSResponse(BaseModel):
 class ErrorResponse(BaseModel):
     success: bool = False
     error: str
-

@@ -19,7 +19,13 @@ def make_calls(
 ) -> BatchResponse:
     try:
         results: list[TwilioActionResult] = [
-            twilio_service.make_call(number, payload.message)
+            twilio_service.make_call(
+                number,
+                payload.message,
+                str(payload.sound_url) if payload.sound_url else None,
+                payload.voice,
+                payload.language,
+            )
             for number in payload.phone_numbers
         ]
     except RuntimeError as exc:
@@ -36,4 +42,3 @@ def make_calls(
         failed=failed,
         results=results,
     )
-
